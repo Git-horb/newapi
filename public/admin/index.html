@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — DavidXTech API</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #080810;
+      --surface:  rgba(12,12,26,0.9);
+      --surface2: rgba(16,16,32,0.7);
+      --border:   rgba(255,255,255,0.07);
+      --text:     #dde4f0;
+      --muted:    #5a6680;
+      --muted2:   #2e3650;
+      --indigo:   #6366f1;
+      --violet:   #8b5cf6;
+      --green:    #10b981;
+      --red:      #ef4444;
+      --amber:    #f59e0b;
+      --cyan:     #06b6d4;
+      --radius:   10px;
+      --mono:     'JetBrains Mono', monospace;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif; font-size: 13px; }
+    * { scrollbar-width: thin; scrollbar-color: #1a1a30 transparent; }
+    ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: #1a1a30; border-radius: 4px; }
+
+    /* glow */
+    .bg-glow { position:fixed;inset:0;z-index:0;pointer-events:none;
+      background: radial-gradient(ellipse 60% 40% at 30% 0%, rgba(99,102,241,.1) 0%, transparent 60%),
+                  radial-gradient(ellipse 40% 30% at 80% 10%, rgba(139,92,246,.07) 0%, transparent 55%); }
+
+    /* ── Login ── */
+    .login-wrap {
+      position:fixed;inset:0;z-index:10;
+      display:flex;align-items:center;justify-content:center;
+      background: var(--bg);
+    }
+    .login-box {
+      width:360px;padding:36px 32px;border-radius:14px;
+      background:var(--surface);border:1px solid var(--border);
+      backdrop-filter:blur(28px);
+    }
+    .login-logo {
+      width:44px;height:44px;border-radius:12px;margin:0 auto 20px;
+      background:linear-gradient(135deg,var(--indigo),var(--violet));
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 0 24px rgba(99,102,241,.4);
+    }
+    .login-logo svg { width:22px;height:22px;color:#fff; }
+    .login-title { text-align:center;font-size:18px;font-weight:700;margin-bottom:4px; }
+    .login-sub   { text-align:center;font-size:12px;color:var(--muted);margin-bottom:28px; }
+    .login-label { font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block; }
+    .login-input {
+      width:100%;background:rgba(255,255,255,.03);border:1px solid var(--border);
+      border-radius:8px;color:var(--text);font-size:13px;font-family:var(--mono);
+      padding:10px 12px;outline:none;transition:border-color .2s;
+    }
+    .login-input:focus { border-color:rgba(99,102,241,.4); }
+    .login-err { font-size:12px;color:#f87171;margin-top:8px;min-height:18px; }
+    .login-btn {
+      margin-top:20px;width:100%;padding:11px;border-radius:8px;border:none;
+      background:linear-gradient(135deg,#4f52d9,#7c3aed);color:#fff;
+      font-weight:600;font-size:13px;cursor:pointer;
+      transition:opacity .18s;
+    }
+    .login-btn:hover { opacity:.88; }
+    .login-btn:disabled { opacity:.45;cursor:not-allowed; }
+
+    /* ── App shell ── */
+    .app { display:none;flex-direction:column;height:100vh;position:relative;z-index:1; }
+    .app.visible { display:flex; }
+
+    /* nav */
+    .nav {
+      height:52px;display:flex;align-items:center;padding:0 24px;
+      background:rgba(8,8,16,.92);border-bottom:1px solid var(--border);
+      backdrop-filter:blur(24px);flex-shrink:0;
+    }
+    .nav-brand { display:flex;align-items:center;gap:10px;flex:1; }
+    .nav-logo-sm {
+      width:28px;height:28px;border-radius:7px;
+      background:linear-gradient(135deg,var(--indigo),var(--violet));
+      display:flex;align-items:center;justify-content:center;
+    }
+    .nav-logo-sm svg { width:14px;height:14px;color:#fff; }
+    .nav-name { font-size:13px;font-weight:700; }
+    .nav-tag  { font-size:10px;font-family:var(--mono);color:#818cf8;
+      background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.22);
+      padding:2px 7px;border-radius:99px; }
+    .nav-right { display:flex;align-items:center;gap:14px; }
+    .nav-user  { font-size:11px;color:var(--muted); }
+    .logout-btn {
+      font-size:11px;color:var(--muted);background:transparent;border:1px solid var(--border);
+      border-radius:6px;padding:4px 12px;cursor:pointer;transition:color .15s,border-color .15s;
+    }
+    .logout-btn:hover { color:var(--text);border-color:var(--border-hover,rgba(255,255,255,.12)); }
+
+    /* content */
+    .content { flex:1;overflow-y:auto;padding:28px 28px 48px; }
+    .page-header { margin-bottom:28px; }
+    .page-title { font-size:22px;font-weight:700;letter-spacing:-.4px;margin-bottom:4px; }
+    .page-sub   { font-size:12px;color:var(--muted); }
+
+    /* stat cards */
+    .stats-row { display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px; }
+    @media(max-width:900px){ .stats-row{grid-template-columns:repeat(2,1fr);} }
+    .stat-card {
+      padding:18px 20px;border-radius:var(--radius);
+      background:var(--surface);border:1px solid var(--border);
+      backdrop-filter:blur(20px);
+    }
+    .stat-label { font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px; }
+    .stat-value { font-size:26px;font-weight:700;letter-spacing:-.5px; }
+    .stat-sub   { font-size:11px;color:var(--muted);margin-top:4px; }
+
+    /* section */
+    .section { background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);backdrop-filter:blur(20px);overflow:hidden; }
+    .section-header {
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 20px;border-bottom:1px solid var(--border);
+    }
+    .section-title { font-size:13px;font-weight:700; }
+    .create-btn {
+      display:inline-flex;align-items:center;gap:6px;
+      padding:7px 16px;border-radius:7px;border:none;
+      background:linear-gradient(135deg,#4f52d9,#7c3aed);color:#fff;
+      font-size:12px;font-weight:600;cursor:pointer;
+      transition:opacity .15s,box-shadow .15s;
+      box-shadow:0 2px 10px rgba(99,102,241,.25);
+    }
+    .create-btn:hover { opacity:.88;box-shadow:0 4px 18px rgba(99,102,241,.4); }
+    .create-btn svg { width:13px;height:13px; }
+
+    /* table */
+    .table-wrap { overflow-x:auto; }
+    table { width:100%;border-collapse:collapse; }
+    th {
+      font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+      color:var(--muted);padding:10px 16px;text-align:left;
+      border-bottom:1px solid var(--border);white-space:nowrap;
+    }
+    td { padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle; }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:rgba(255,255,255,.018); }
+
+    .key-name  { font-weight:600;font-size:13px; }
+    .key-value {
+      font-family:var(--mono);font-size:11px;color:#a5b4fc;
+      background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.12);
+      border-radius:5px;padding:2px 8px;cursor:pointer;
+      transition:background .15s;display:inline-block;
+      max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    .key-value:hover { background:rgba(99,102,241,.12); }
+
+    /* usage bar */
+    .usage-wrap { min-width:120px; }
+    .usage-nums { display:flex;justify-content:space-between;font-size:10px;
+      font-family:var(--mono);color:var(--muted);margin-bottom:4px; }
+    .usage-bar  { height:4px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden; }
+    .usage-fill { height:100%;border-radius:99px;transition:width .4s; }
+    .fill-ok    { background:linear-gradient(90deg,var(--green),#34d399); }
+    .fill-warn  { background:linear-gradient(90deg,var(--amber),#fbbf24); }
+    .fill-full  { background:linear-gradient(90deg,var(--red),#f87171); }
+
+    /* endpoint tags */
+    .ep-tags { display:flex;flex-wrap:wrap;gap:4px;max-width:220px; }
+    .ep-tag {
+      font-size:9.5px;font-family:var(--mono);
+      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+      border-radius:4px;padding:1px 6px;color:var(--muted);white-space:nowrap;
+    }
+    .ep-tag.all { background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.18);color:#34d399; }
+
+    /* status toggle */
+    .toggle {
+      position:relative;display:inline-block;width:36px;height:20px;flex-shrink:0;
+    }
+    .toggle input { opacity:0;width:0;height:0; }
+    .toggle-track {
+      position:absolute;inset:0;border-radius:99px;cursor:pointer;
+      background:rgba(255,255,255,.08);transition:background .2s;
+    }
+    .toggle input:checked + .toggle-track { background:var(--green); }
+    .toggle-track::after {
+      content:'';position:absolute;width:14px;height:14px;border-radius:50%;
+      background:#fff;top:3px;left:3px;transition:transform .2s;
+    }
+    .toggle input:checked + .toggle-track::after { transform:translateX(16px); }
+
+    /* action buttons */
+    .action-row { display:flex;align-items:center;gap:6px; }
+    .icon-btn {
+      display:flex;align-items:center;justify-content:center;
+      width:28px;height:28px;border-radius:6px;border:none;
+      background:transparent;cursor:pointer;color:var(--muted);
+      transition:background .12s,color .12s;
+    }
+    .icon-btn:hover { background:rgba(255,255,255,.05);color:var(--text); }
+    .icon-btn.danger:hover { background:rgba(239,68,68,.08);color:#f87171; }
+    .icon-btn svg { width:13px;height:13px; }
+
+    /* ── System key cards ── */
+    .sys-keys-row { display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px; }
+    @media(max-width:700px){ .sys-keys-row{grid-template-columns:1fr;} }
+    .sys-key-card {
+      padding:18px 20px;border-radius:var(--radius);
+      background:var(--surface);border:1px solid var(--border);
+      backdrop-filter:blur(20px);position:relative;overflow:hidden;
+    }
+    .sys-key-card::before {
+      content:'';position:absolute;top:0;left:0;right:0;height:2px;
+      border-radius:var(--radius) var(--radius) 0 0;
+    }
+    .sys-key-card.master::before { background:linear-gradient(90deg,var(--amber),#fde68a); }
+    .sys-key-card.playground::before { background:linear-gradient(90deg,var(--cyan),#67e8f9); }
+    .sys-key-top { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
+    .sys-key-icon {
+      width:32px;height:32px;border-radius:8px;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .sys-key-icon.master     { background:rgba(245,158,11,.12);color:#fbbf24; }
+    .sys-key-icon.playground { background:rgba(6,182,212,.10); color:#22d3ee; }
+    .sys-key-icon svg { width:15px;height:15px; }
+    .sys-key-name  { font-size:13px;font-weight:700; }
+    .sys-key-sub   { font-size:11px;color:var(--muted);margin-top:1px; }
+    .sys-key-badge {
+      margin-left:auto;font-size:9px;font-weight:700;font-family:var(--mono);
+      padding:2px 7px;border-radius:99px;
+    }
+    .badge-configured { background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.2); }
+    .badge-missing    { background:rgba(239,68,68,.1); color:#f87171;border:1px solid rgba(239,68,68,.2); }
+    .sys-key-rows { display:flex;flex-direction:column;gap:8px;margin-top:4px; }
+    .sys-key-row  { display:flex;align-items:center;justify-content:space-between;
+      font-size:11px; }
+    .sys-key-row-label { color:var(--muted); }
+    .sys-key-row-val   { font-family:var(--mono);color:var(--text); }
+    .sys-key-preview   {
+      font-family:var(--mono);font-size:11px;color:#a5b4fc;
+      background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.12);
+      border-radius:5px;padding:2px 8px;
+    }
+    .sys-key-env {
+      margin-top:12px;font-size:10.5px;color:var(--muted2);
+      background:rgba(255,255,255,.02);border:1px solid var(--border);
+      border-radius:6px;padding:6px 10px;font-family:var(--mono);
+    }
+
+    /* ── empty state ── */
+    .empty-state {
+      padding:64px 20px;text-align:center;color:var(--muted);
+    }
+    .empty-state svg { width:40px;height:40px;opacity:.3;margin-bottom:12px; }
+    .empty-state p { font-size:13px; }
+
+    /* ── Modal ── */
+    .modal-backdrop {
+      display:none;position:fixed;inset:0;z-index:200;
+      background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+      align-items:center;justify-content:center;
+    }
+    .modal-backdrop.open { display:flex; }
+    .modal {
+      width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;
+      border-radius:14px;background:rgba(12,12,28,.98);
+      border:1px solid rgba(255,255,255,.1);padding:28px;
+    }
+    .modal-title { font-size:16px;font-weight:700;margin-bottom:20px; }
+    .form-label {
+      display:block;font-size:10.5px;font-weight:600;letter-spacing:.07em;
+      text-transform:uppercase;color:var(--muted);margin-bottom:6px;
+    }
+    .form-input {
+      width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+      border-radius:7px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;
+      padding:9px 12px;outline:none;transition:border-color .2s;
+    }
+    .form-input:focus { border-color:rgba(99,102,241,.4); }
+    .form-row { margin-bottom:18px; }
+    .form-hint { font-size:11px;color:var(--muted);margin-top:5px; }
+
+    /* endpoint selector */
+    .ep-select-grid {
+      display:grid;grid-template-columns:repeat(2,1fr);gap:6px;
+      max-height:240px;overflow-y:auto;padding:2px;
+    }
+    .ep-check {
+      display:flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:6px;cursor:pointer;
+      transition:background .12s;user-select:none;
+      border:1px solid transparent;
+    }
+    .ep-check:hover { background:rgba(255,255,255,.03); }
+    .ep-check input { display:none; }
+    .ep-check-box {
+      width:14px;height:14px;border-radius:4px;flex-shrink:0;
+      border:1.5px solid var(--muted2);transition:background .15s,border-color .15s;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .ep-check input:checked ~ .ep-check-box {
+      background:var(--indigo);border-color:var(--indigo);
+    }
+    .ep-check input:checked ~ .ep-check-box::after {
+      content:'';display:block;width:5px;height:8px;
+      border:2px solid #fff;border-top:none;border-left:none;
+      transform:rotate(45deg) translate(-1px,-1px);
+    }
+    .ep-check-label { font-size:11.5px;font-family:var(--mono);color:var(--muted); }
+    .ep-check input:checked ~ .ep-check-label { color:var(--text); }
+
+    .all-eps-toggle {
+      display:flex;align-items:center;gap:8px;padding:8px 10px;
+      border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;
+      border:1px solid rgba(16,185,129,.2);background:rgba(16,185,129,.04);
+      color:#34d399;margin-bottom:10px;transition:background .15s;
+      user-select:none;
+    }
+    .all-eps-toggle:hover { background:rgba(16,185,129,.08); }
+    .all-eps-toggle input { display:none; }
+    .all-dot {
+      width:12px;height:12px;border-radius:50%;flex-shrink:0;
+      border:1.5px solid #34d399;transition:background .15s;
+    }
+    .all-eps-toggle input:checked ~ .all-dot { background:#34d399; }
+
+    /* modal footer */
+    .modal-footer { display:flex;justify-content:flex-end;gap:10px;margin-top:24px; }
+    .btn-cancel {
+      padding:8px 18px;border-radius:7px;border:1px solid var(--border);
+      background:transparent;color:var(--muted);font-size:12px;cursor:pointer;
+      transition:color .15s;
+    }
+    .btn-cancel:hover { color:var(--text); }
+    .btn-save {
+      padding:8px 20px;border-radius:7px;border:none;
+      background:linear-gradient(135deg,#4f52d9,#7c3aed);color:#fff;
+      font-size:12px;font-weight:600;cursor:pointer;transition:opacity .15s;
+    }
+    .btn-save:hover { opacity:.88; }
+    .btn-save:disabled { opacity:.45;cursor:not-allowed; }
+
+    /* confirm dialog */
+    .confirm-backdrop {
+      display:none;position:fixed;inset:0;z-index:300;
+      background:rgba(0,0,0,.65);backdrop-filter:blur(6px);
+      align-items:center;justify-content:center;
+    }
+    .confirm-backdrop.open { display:flex; }
+    .confirm-box {
+      width:380px;max-width:92vw;border-radius:14px;
+      background:rgba(12,12,28,.98);border:1px solid rgba(255,255,255,.1);
+      padding:28px 28px 24px;
+    }
+    .confirm-icon {
+      width:40px;height:40px;border-radius:10px;
+      background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);
+      display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+    }
+    .confirm-icon svg { stroke:#ef4444;width:18px;height:18px; }
+    .confirm-title { font-size:15px;font-weight:700;margin-bottom:8px; }
+    .confirm-msg { font-size:12.5px;color:var(--muted);line-height:1.6; }
+    .confirm-footer { display:flex;justify-content:flex-end;gap:10px;margin-top:24px; }
+    .btn-danger {
+      padding:8px 20px;border-radius:7px;border:none;
+      background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;
+      font-size:12px;font-weight:600;cursor:pointer;transition:opacity .15s;
+    }
+    .btn-danger:hover { opacity:.88; }
+
+    /* toast */
+    #toast {
+      position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+      background:rgba(20,20,44,.96);border:1px solid rgba(255,255,255,.1);
+      color:var(--text);font-size:12px;font-weight:500;
+      padding:9px 20px;border-radius:9px;z-index:999;
+      opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
+      backdrop-filter:blur(12px);
+    }
+    #toast.show { opacity:1;transform:translateX(-50%) translateY(0); }
+
+    .hidden { display:none!important; }
+    .mt-4  { margin-top:4px; }
+    .mt-10 { margin-top:10px; }
+  </style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- ── Login ── -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </div>
+    <div class="login-title">Admin Portal</div>
+    <div class="login-sub">DavidXTech Download API</div>
+    <label class="login-label">Admin Secret</label>
+    <input type="password" id="secretInput" class="login-input" placeholder="Enter admin secret…" autocomplete="off" />
+    <div class="login-err" id="loginErr"></div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- ── App ── -->
+<div class="app" id="app">
+
+  <!-- nav -->
+  <nav class="nav">
+    <div class="nav-brand">
+      <div class="nav-logo-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <span class="nav-name">DavidXTech API</span>
+      <span class="nav-tag">Admin</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user">Key Manager</span>
+      <button class="logout-btn" onclick="logout()">Sign out</button>
+    </div>
+  </nav>
+
+  <!-- content -->
+  <div class="content">
+    <div class="page-header">
+      <div class="page-title">API Key Dashboard</div>
+      <div class="page-sub">Create and manage API keys, set limits and endpoint access.</div>
+    </div>
+
+    <!-- stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Keys</div>
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-sub">All issued keys</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Keys</div>
+        <div class="stat-value" id="statActive" style="color:#34d399">—</div>
+        <div class="stat-sub">Currently enabled</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Requests This Month</div>
+        <div class="stat-value" id="statMonthly">—</div>
+        <div class="stat-sub">Across all keys</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Requests</div>
+        <div class="stat-value" id="statAllTime">—</div>
+        <div class="stat-sub">All time</div>
+      </div>
+    </div>
+
+    <!-- system keys -->
+    <div style="margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+      <span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">System Keys</span>
+      <span style="font-size:10px;color:var(--muted2);">— configured via environment variables, read-only</span>
+    </div>
+    <div class="sys-keys-row" id="sysKeysRow">
+      <div class="sys-key-card master" id="sysCardMaster">
+        <div class="sys-key-top">
+          <div class="sys-key-icon master">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          </div>
+          <div>
+            <div class="sys-key-name">Master Key</div>
+            <div class="sys-key-sub">Unlimited access · no rate limit</div>
+          </div>
+          <span class="sys-key-badge" id="masterBadge">—</span>
+        </div>
+        <div class="sys-key-rows">
+          <div class="sys-key-row">
+            <span class="sys-key-row-label">Endpoints</span>
+            <span class="sys-key-row-val">All (unrestricted)</span>
+          </div>
+          <div class="sys-key-row">
+            <span class="sys-key-row-label">Monthly limit</span>
+            <span class="sys-key-row-val">None</span>
+          </div>
+          <div class="sys-key-row">
+            <span class="sys-key-row-label">Preview</span>
+            <span class="sys-key-preview" id="masterPreview">—</span>
+          </div>
+        </div>
+        <div class="sys-key-env">Env var: <strong>API_KEY</strong></div>
+      </div>
+
+      <div class="sys-key-card playground" id="sysCardPlayground">
+        <div class="sys-key-top">
+          <div class="sys-key-icon playground">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div>
+            <div class="sys-key-name">Playground Key</div>
+            <div class="sys-key-sub">Used by the API playground UI</div>
+          </div>
+          <span class="sys-key-badge" id="playgroundBadge">—</span>
+        </div>
+        <div class="sys-key-rows">
+          <div class="sys-key-row">
+            <span class="sys-key-row-label">Endpoints</span>
+            <span class="sys-key-row-val">All</span>
+          </div>
+          <div class="sys-key-row">
+            <span class="sys-key-row-label">Daily limit</span>
+            <span class="sys-key-row-val">50 requests / day</span>
+          </div>
+          <div class="sys-key-row">
+            <span class="sys-key-row-label">Today's usage</span>
+            <span class="sys-key-row-val" id="pgUsageText">— / 50</span>
+          </div>
+          <div class="sys-key-row">
+            <span class="sys-key-row-label">Preview</span>
+            <span class="sys-key-preview" id="playgroundPreview">—</span>
+          </div>
+        </div>
+        <!-- usage bar -->
+        <div style="margin:10px 0 6px;background:var(--border);border-radius:4px;height:6px;overflow:hidden;">
+          <div id="pgUsageBar" style="height:100%;width:0%;background:var(--accent-cyan);border-radius:4px;transition:width .4s ease;"></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div class="sys-key-env" style="margin:0;">Env var: <strong>PLAYGROUND_API_KEY</strong></div>
+          <button id="pgResetBtn" onclick="resetPlayground()" style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;" onmouseover="this.style.color='var(--text)';this.style.borderColor='var(--accent-cyan)';" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)';">↺ Reset Usage</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- managed keys table -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Managed API Keys <span style="font-size:10px;font-weight:500;color:var(--muted);font-family:var(--mono);">dxt_…</span></span>
+        <button class="create-btn" onclick="openCreateModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Key
+        </button>
+      </div>
+      <div class="table-wrap" id="tableWrap">
+        <div class="empty-state" id="emptyState">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <p>No API keys yet. Create your first key.</p>
+        </div>
+        <table id="keysTable" class="hidden">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Key</th>
+              <th>Usage (this month)</th>
+              <th>Endpoints</th>
+              <th>Last Used</th>
+              <th>Active</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="keysBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Create / Edit Modal ── -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Create API Key</div>
+
+    <div class="form-row">
+      <label class="form-label">Key Name</label>
+      <input type="text" id="fName" class="form-input" placeholder="e.g. My App, Partner A…" maxlength="80" />
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Monthly Request Limit</label>
+      <input type="number" id="fLimit" class="form-input" value="3000" min="1" max="10000000" />
+      <div class="form-hint">Requests are counted per calendar month (UTC). Resets on the 1st.</div>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Endpoint Access</label>
+      <label class="all-eps-toggle" id="allEpsLabel">
+        <input type="checkbox" id="fAllEps" checked onchange="toggleAllEps()" />
+        <span class="all-dot"></span>
+        Allow access to ALL endpoints (wildcard *)
+      </label>
+      <div id="epGrid" class="ep-select-grid hidden">
+        <!-- filled by JS -->
+      </div>
+      <div class="form-hint mt-4" id="epHint" style="display:none">Select one or more endpoint groups this key can access.</div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" id="saveBtn" onclick="saveKey()">Create Key</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ── Confirm Dialog ── -->
+<div class="confirm-backdrop" id="confirmBackdrop">
+  <div class="confirm-box">
+    <div class="confirm-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+      </svg>
+    </div>
+    <div class="confirm-title" id="confirmTitle"></div>
+    <div class="confirm-msg"   id="confirmMsg"></div>
+    <div class="confirm-footer">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-danger" id="confirmOkBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Config ── */
+const ENDPOINT_GROUPS = [
+  { label: 'YouTube MP4',       path: '/api/youtube' },
+  { label: 'YouTube V2',        path: '/api/youtubev2' },
+  { label: 'New YT (ssyou)',    path: '/api/newyt' },
+  { label: 'SaveTube',          path: '/api/savetube' },
+  { label: 'YT MP3 (ytmp3)',    path: '/api/ytmp3' },
+  { label: 'YT MP3 V2',        path: '/api/ytmp3v2' },
+  { label: 'YT Fast',           path: '/api/ytfast' },
+  { label: 'YT Search',        path: '/api/yt' },
+  { label: 'Zeemo',             path: '/api/zeemo' },
+  { label: 'Instagram',         path: '/api/instagram' },
+  { label: 'Instagram V2',      path: '/api/instagramv2' },
+  { label: 'TikTok',            path: '/api/tiktok' },
+  { label: 'TikTok V2',        path: '/api/tiktokv2' },
+  { label: 'Twitter / X',       path: '/api/twitter' },
+  { label: 'Facebook',          path: '/api/facebook' },
+  { label: 'Facebook V2',       path: '/api/facebookv2' },
+  { label: 'Threads',           path: '/api/threads' },
+  { label: 'Snapchat',          path: '/api/snapchat' },
+  { label: 'Bluesky',           path: '/api/bluesky' },
+  { label: 'LinkedIn',          path: '/api/linkedin' },
+  { label: 'Reddit',            path: '/api/reddit' },
+  { label: 'Pinterest',         path: '/api/pinterest' },
+  { label: 'Tumblr',            path: '/api/tumblr' },
+  { label: 'RedNote',           path: '/api/rednote' },
+  { label: 'Spotify',           path: '/api/spotify' },
+  { label: 'Spotify V2',        path: '/api/spotifyv2' },
+  { label: 'SoundCloud',        path: '/api/soundcloud' },
+  { label: 'Dailymotion',       path: '/api/dailymotion' },
+  { label: 'Vimeo',             path: '/api/vimeo' },
+  { label: 'CapCut',            path: '/api/capcut' },
+  { label: 'Douyin',            path: '/api/douyin' },
+  { label: 'Kuaishou',          path: '/api/kuaishou' },
+  { label: 'Terabox',           path: '/api/terabox' },
+  { label: 'Google Images',     path: '/api/google' },
+  { label: 'Shazam',            path: '/api/shazam' },
+  { label: 'Lyrics',            path: '/api/search' },
+  { label: 'Lyrics V2',         path: '/api/searchv2' },
+  { label: 'AI Chatbot',        path: '/api/ai' },
+  { label: 'Gemini AI',         path: '/api/gemini' },
+  { label: 'Pixnova (AI)',      path: '/api/pixnova' },
+  { label: 'Image Upscale',     path: '/api/upscale' },
+  { label: 'PicWish',           path: '/api/picwish' },
+  { label: 'AI Image',          path: '/api/aiimage' },
+  { label: 'PornHub',           path: '/api/pornhub' },
+  { label: 'XHamster',          path: '/api/xhamster' },
+];
+
+/* ── State ── */
+let adminSecret = '';
+let editingId   = null;
+let allKeys     = [];
+
+/* ── Auth ── */
+async function doLogin() {
+  const secret = document.getElementById('secretInput').value.trim();
+  if (!secret) return;
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'Verifying…';
+
+  try {
+    const r = await api('/admin/login', 'POST', { secret });
+    if (r.ok) {
+      adminSecret = secret;
+      sessionStorage.setItem('adminSecret', secret);
+      document.getElementById('loginWrap').style.display = 'none';
+      document.getElementById('app').classList.add('visible');
+      loadKeys();
+      startAutoRefresh();
+    } else {
+      document.getElementById('loginErr').textContent = r.error || 'Invalid secret.';
+    }
+  } catch {
+    document.getElementById('loginErr').textContent = 'Connection error.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+}
+
+function logout() {
+  clearInterval(_refreshTimer);
+  sessionStorage.removeItem('adminSecret');
+  adminSecret = '';
+  document.getElementById('loginWrap').style.display = '';
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('secretInput').value = '';
+  document.getElementById('loginErr').textContent = '';
+}
+
+/* auto-restore session */
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = sessionStorage.getItem('adminSecret');
+  if (saved) {
+    adminSecret = saved;
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    loadKeys();
+    startAutoRefresh();
+  }
+  document.getElementById('secretInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+  buildEpGrid();
+});
+
+/* ── API helper ── */
+async function api(path, method = 'GET', body = null) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', 'x-admin-secret': adminSecret },
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  return r.json();
+}
+
+/* ── Load keys + system info ── */
+async function loadKeys() {
+  try {
+    const [keysRes, sysRes] = await Promise.all([
+      api('/admin/keys'),
+      api('/admin/system-info'),
+    ]);
+    if (!keysRes.ok) { if (keysRes.error?.includes('Unauthorized')) logout(); return; }
+    allKeys = keysRes.keys || [];
+    renderStats(sysRes.ok ? sysRes.globalStats : null);
+    renderTable();
+    if (sysRes.ok) renderSystemKeys(sysRes);
+  } catch { toast('Failed to load dashboard'); }
+}
+
+let _refreshTimer;
+function startAutoRefresh() {
+  clearInterval(_refreshTimer);
+  _refreshTimer = setInterval(loadKeys, 30000);
+}
+
+/* ── Render system key cards ── */
+function renderSystemKeys(info) {
+  const { masterKey, playgroundKey } = info;
+
+  /* Master */
+  const mb = document.getElementById('masterBadge');
+  const mp = document.getElementById('masterPreview');
+  if (masterKey.configured) {
+    mb.className = 'sys-key-badge badge-configured'; mb.textContent = 'CONFIGURED';
+    mp.textContent = masterKey.preview;
+  } else {
+    mb.className = 'sys-key-badge badge-missing'; mb.textContent = 'NOT SET';
+    mp.textContent = 'not configured';
+    mp.style.color = '#f87171';
+  }
+
+  /* Playground */
+  const pb = document.getElementById('playgroundBadge');
+  const pp = document.getElementById('playgroundPreview');
+  if (playgroundKey.configured) {
+    pb.className = 'sys-key-badge badge-configured'; pb.textContent = 'CONFIGURED';
+    pp.textContent = playgroundKey.preview;
+  } else {
+    pb.className = 'sys-key-badge badge-missing'; pb.textContent = 'NOT SET';
+    pp.textContent = 'not configured';
+    pp.style.color = '#f87171';
+  }
+
+  /* Playground usage bar */
+  const used  = playgroundKey.used  ?? 0;
+  const limit = playgroundKey.dailyLimit ?? 50;
+  const pct   = Math.min(100, Math.round((used / limit) * 100));
+  document.getElementById('pgUsageText').textContent = `${used} / ${limit}`;
+  const bar = document.getElementById('pgUsageBar');
+  bar.style.width = pct + '%';
+  bar.style.background = pct >= 90 ? '#f87171' : pct >= 70 ? '#fb923c' : 'var(--accent-cyan)';
+}
+
+/* ── Reset playground usage ── */
+async function resetPlayground() {
+  const btn = document.getElementById('pgResetBtn');
+  btn.disabled = true; btn.textContent = 'Resetting…';
+  try {
+    const r = await api('/admin/reset-playground', { method: 'POST' });
+    if (r.ok) {
+      toast('Playground usage reset to 0');
+      await loadKeys();
+    } else {
+      toast(r.error || 'Reset failed');
+    }
+  } catch { toast('Reset request failed'); }
+  finally { btn.disabled = false; btn.textContent = '↺ Reset Usage'; }
+}
+
+/* ── Stats ── */
+function renderStats(globalStats) {
+  document.getElementById('statTotal').textContent  = allKeys.length;
+  document.getElementById('statActive').textContent = allKeys.filter(k => k.active).length;
+  if (globalStats) {
+    document.getElementById('statMonthly').textContent = fmt(globalStats.requestsThisMonth || 0);
+    document.getElementById('statAllTime').textContent = fmt(globalStats.totalRequests     || 0);
+  } else {
+    document.getElementById('statMonthly').textContent = fmt(allKeys.reduce((s, k) => s + (k.usageThisMonth || 0), 0));
+    document.getElementById('statAllTime').textContent = fmt(allKeys.reduce((s, k) => s + (k.totalRequests  || 0), 0));
+  }
+}
+
+function fmt(n) { return n >= 1000 ? (n/1000).toFixed(1) + 'k' : n; }
+
+/* ── Table ── */
+function renderTable() {
+  const body  = document.getElementById('keysBody');
+  const table = document.getElementById('keysTable');
+  const empty = document.getElementById('emptyState');
+
+  if (!allKeys.length) {
+    table.classList.add('hidden'); empty.classList.remove('hidden'); return;
+  }
+  table.classList.remove('hidden'); empty.classList.add('hidden');
+
+  body.innerHTML = allKeys.map(k => {
+    const pct  = Math.min(100, Math.round((k.usageThisMonth / k.monthlyLimit) * 100));
+    const cls  = pct >= 90 ? 'fill-full' : pct >= 70 ? 'fill-warn' : 'fill-ok';
+    const epHtml = k.allowedEndpoints.includes('*')
+      ? '<span class="ep-tag all">All endpoints</span>'
+      : k.allowedEndpoints.slice(0, 3).map(e => `<span class="ep-tag">${e.replace('/api/','')}</span>`).join('')
+        + (k.allowedEndpoints.length > 3 ? `<span class="ep-tag">+${k.allowedEndpoints.length - 3}</span>` : '');
+    const last = k.lastUsed ? relTime(k.lastUsed) : '—';
+    return `
+      <tr>
+        <td>
+          <div class="key-name">${esc(k.name)}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">${fmtDate(k.createdAt)}</div>
+        </td>
+        <td>
+          <span class="key-value" title="Click to copy" onclick="copyKey('${k.id}')">${k.id.slice(0,16)}…</span>
+        </td>
+        <td>
+          <div class="usage-wrap">
+            <div class="usage-nums">
+              <span>${k.usageThisMonth}/${k.monthlyLimit}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="usage-bar"><div class="usage-fill ${cls}" style="width:${pct}%"></div></div>
+          </div>
+        </td>
+        <td><div class="ep-tags">${epHtml}</div></td>
+        <td style="font-size:11px;color:var(--muted);">${last}</td>
+        <td>
+          <label class="toggle">
+            <input type="checkbox" ${k.active ? 'checked' : ''} onchange="toggleActive('${k.id}', this.checked)" />
+            <span class="toggle-track"></span>
+          </label>
+        </td>
+        <td>
+          <div class="action-row">
+            <button class="icon-btn" title="Edit" onclick="openEditModal('${k.id}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="icon-btn danger" title="Delete" onclick="deleteKey('${k.id}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+/* ── Modal ── */
+function buildEpGrid() {
+  const grid = document.getElementById('epGrid');
+  grid.innerHTML = ENDPOINT_GROUPS.map(g => `
+    <label class="ep-check">
+      <input type="checkbox" value="${g.path}" />
+      <span class="ep-check-box"></span>
+      <span class="ep-check-label">${g.path}</span>
+    </label>`).join('');
+}
+
+function toggleAllEps() {
+  const all  = document.getElementById('fAllEps').checked;
+  const grid = document.getElementById('epGrid');
+  const hint = document.getElementById('epHint');
+  grid.classList.toggle('hidden', all);
+  hint.style.display = all ? 'none' : 'block';
+}
+
+function getSelectedEps() {
+  if (document.getElementById('fAllEps').checked) return ['*'];
+  return [...document.querySelectorAll('#epGrid input:checked')].map(el => el.value);
+}
+
+function setSelectedEps(eps) {
+  if (eps.includes('*')) {
+    document.getElementById('fAllEps').checked = true;
+  } else {
+    document.getElementById('fAllEps').checked = false;
+    document.querySelectorAll('#epGrid input').forEach(el => {
+      el.checked = eps.includes(el.value);
+    });
+  }
+  toggleAllEps();
+}
+
+function openCreateModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Create API Key';
+  document.getElementById('saveBtn').textContent = 'Create Key';
+  document.getElementById('fName').value  = '';
+  document.getElementById('fLimit').value = '3000';
+  setSelectedEps(['*']);
+  document.getElementById('modalBackdrop').classList.add('open');
+  setTimeout(() => document.getElementById('fName').focus(), 80);
+}
+
+function openEditModal(id) {
+  const k = allKeys.find(k => k.id === id);
+  if (!k) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit API Key';
+  document.getElementById('saveBtn').textContent = 'Save Changes';
+  document.getElementById('fName').value  = k.name;
+  document.getElementById('fLimit').value = k.monthlyLimit;
+  setSelectedEps(k.allowedEndpoints);
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  editingId = null;
+}
+
+async function saveKey() {
+  const name  = document.getElementById('fName').value.trim();
+  const limit = parseInt(document.getElementById('fLimit').value);
+  const eps   = getSelectedEps();
+
+  if (!name)         { toast('Enter a key name'); return; }
+  if (!limit || limit < 1) { toast('Enter a valid limit'); return; }
+  if (!eps.length)   { toast('Select at least one endpoint'); return; }
+
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+
+  try {
+    let r;
+    if (editingId) {
+      r = await api(`/admin/keys/${editingId}`, 'PATCH', { name, monthlyLimit: limit, allowedEndpoints: eps });
+    } else {
+      r = await api('/admin/keys', 'POST', { name, monthlyLimit: limit, allowedEndpoints: eps });
+    }
+
+    if (r.ok) {
+      toast(editingId ? 'Key updated' : 'Key created — click the key to copy it');
+      closeModal();
+      loadKeys();
+    } else {
+      toast(r.error || 'Error saving key');
+    }
+  } catch { toast('Request failed'); }
+  finally { btn.disabled = false; }
+}
+
+/* ── Key actions ── */
+async function toggleActive(id, active) {
+  const r = await api(`/admin/keys/${id}`, 'PATCH', { active });
+  if (r.ok) { toast(active ? 'Key enabled' : 'Key disabled'); loadKeys(); }
+  else toast(r.error || 'Failed');
+}
+
+async function deleteKey(id) {
+  const k = allKeys.find(k => k.id === id);
+  showConfirm(
+    `Delete "${k?.name || 'this key'}"?`,
+    'This action is permanent and cannot be undone. All applications using this key will immediately lose access.',
+    async () => {
+      const r = await api(`/admin/keys/${id}`, 'DELETE');
+      if (r.ok) { toast('Key deleted'); loadKeys(); }
+      else toast(r.error || 'Failed');
+    }
+  );
+}
+
+function copyKey(id) {
+  navigator.clipboard.writeText(id).then(() => toast('Full key copied to clipboard'));
+}
+
+/* ── Confirm dialog ── */
+let _confirmCallback = null;
+function showConfirm(title, message, onConfirm, okLabel = 'Delete') {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent   = message;
+  const btn = document.getElementById('confirmOkBtn');
+  btn.textContent = okLabel;
+  _confirmCallback = onConfirm;
+  btn.onclick = () => { closeConfirm(); _confirmCallback && _confirmCallback(); };
+  document.getElementById('confirmBackdrop').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirmBackdrop').classList.remove('open');
+  _confirmCallback = null;
+}
+document.getElementById('confirmBackdrop').addEventListener('click', e => {
+  if (e.target === document.getElementById('confirmBackdrop')) closeConfirm();
+});
+
+/* ── Utilities ── */
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+function relTime(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h/24)}d ago`;
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* close modal on backdrop click */
+document.getElementById('modalBackdrop').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+</script>
+</body>
+</html>

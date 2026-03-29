@@ -1,0 +1,45 @@
+{
+  "name": "davidxtech-download-api",
+  "version": "1.8.0",
+  "description": "DavidXTech Download API is an open-source API service that allows users to download media content from various platforms including YouTube, Spotify, Instagram, Facebook, Twitter, and more.",
+  "main": "index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "dependencies": {
+    "@distube/ytdl-core": "^4.16.12",
+    "axios": "^1.13.6",
+    "cheerio": "^1.2.0",
+    "cloudscraper": "^4.6.0",
+    "cors": "^2.8.6",
+    "express": "^4.22.1",
+    "form-data": "^4.0.5",
+    "jsdom": "^28.1.0",
+    "metadownloader": "^1.0.0",
+    "mongoose": "^9.3.3",
+    "morgan": "^1.10.1",
+    "multer": "^2.1.1",
+    "node-shazam": "^1.2.7",
+    "p-limit": "^7.3.0",
+    "p-retry": "^7.1.1",
+    "play-dl": "^1.9.7",
+    "qs": "^6.15.0",
+    "request": "^2.88.2",
+    "spotify-url-info": "^3.3.0",
+    "uuid": "^13.0.0",
+    "ws": "^8.20.0",
+    "y2mate-dl": "^1.0.4",
+    "youtubei.js": "^16.0.1",
+    "yt-search": "^2.13.1",
+    "zencf": "^2.0.3"
+  },
+  "devDependencies": {
+    "lz-string": "^1.5.0",
+    "nodemon": "^3.1.14"
+  }
+}
