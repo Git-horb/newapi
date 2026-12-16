@@ -53,3 +53,11 @@ Everything fits in the viewport — no full-page scroll needed.
 ```bash
 npm start    # starts Express on port 5000
 ```
+
+## Cobalt backend (optional)
+
+Set `COBALT_URL` to a self-hosted Cobalt instance base URL and
+`COBALT_API_KEY` to its API key. TikTok, Instagram, Twitter/X, Reddit,
+Vimeo, Dailymotion, SoundCloud, Snapchat, Facebook, Pinterest, Tumblr and
+Bluesky download endpoints then try Cobalt first and fall back to their
+original upstream on failure. Leave `COBALT_URL` unset to disable.
