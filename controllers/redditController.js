@@ -1,4 +1,5 @@
 const redditDownloader = require("../services/redditService");
+const { cobaltOrFallback } = require("../services/cobaltService");
 
 async function handleRedditDownload(req, res) {
   const { url } = req.query;
@@ -7,7 +8,7 @@ async function handleRedditDownload(req, res) {
   }
 
   try {
-    const result = await redditDownloader(url);
+    const result = await cobaltOrFallback(url, {}, () => redditDownloader(url));
     res.json({ success: true, creator: "DavidXTech", data: result });
   } catch (err) {
     res.status(500).json({ creator: "DavidXTech", success: false, error: err.message });

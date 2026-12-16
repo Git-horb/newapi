@@ -1,4 +1,5 @@
 const { fetchInstagram } = require("../services/instagramService");
+const { cobaltOrFallback } = require("../services/cobaltService");
 
 async function handleInstagramDownload(req, res) {
   const { url } = req.query;
@@ -7,8 +8,8 @@ async function handleInstagramDownload(req, res) {
   }
 
   try {
-    const downloadUrl = await fetchInstagram(url);
-    res.json({ success: true, creator: "DavidXTech", data: { url: downloadUrl } });
+    const data = await cobaltOrFallback(url, {}, async () => ({ url: await fetchInstagram(url) }));
+    res.json({ success: true, creator: "DavidXTech", data });
   } catch (err) {
     res.status(500).json({ creator: "DavidXTech", success: false, error: err.message });
   }

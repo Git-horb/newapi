@@ -1,4 +1,5 @@
 const { fetchBlueskyMedia } = require("../services/blueskyService");
+const { cobaltOrFallback } = require("../services/cobaltService");
 
 async function handleBlueskyDownload(req, res) {
   const { url } = req.query;
@@ -9,7 +10,7 @@ async function handleBlueskyDownload(req, res) {
   }
 
   try {
-    const data = await fetchBlueskyMedia(url);
+    const data = await cobaltOrFallback(url, {}, () => fetchBlueskyMedia(url));
     res.json({ success: true, creator: "DavidXTech", data });
   } catch (err) {
     res.status(500).json({ creator: "DavidXTech", success: false, error: err.message });

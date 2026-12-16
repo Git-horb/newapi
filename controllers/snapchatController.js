@@ -1,4 +1,5 @@
 const { fetchSnapchat } = require("../services/snapchatService");
+const { cobaltOrFallback } = require("../services/cobaltService");
 
 async function handleSnapchat(req, res) {
   const { url } = req.query;
@@ -9,7 +10,7 @@ async function handleSnapchat(req, res) {
   }
 
   try {
-    const data = await fetchSnapchat(url);
+    const data = await cobaltOrFallback(url, {}, () => fetchSnapchat(url));
     res.json({ success: true, creator: "DavidXTech", data });
   } catch (err) {
     res.status(500).json({ creator: "DavidXTech", success: false, error: err.message });

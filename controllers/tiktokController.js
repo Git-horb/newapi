@@ -1,4 +1,5 @@
 const { fetchTikTokData } = require("../services/tiktokService");
+const { cobaltOrFallback } = require("../services/cobaltService");
 
 async function handleTikTokDownload(req, res) {
   try {
@@ -9,7 +10,7 @@ async function handleTikTokDownload(req, res) {
         .json({ success: false, error: "Missing 'url' query parameter." });
     }
 
-    const data = await fetchTikTokData(url);
+    const data = await cobaltOrFallback(url, {}, () => fetchTikTokData(url));
 
     res.json({ success: true, creator: "DavidXTech", data });
   } catch (error) {

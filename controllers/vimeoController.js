@@ -1,4 +1,5 @@
 const { getVimeoVideo } = require("../services/vimeoService");
+const { cobaltOrFallback } = require("../services/cobaltService");
 
 async function handleVimeoDownload(req, res) {
   const { url } = req.query;
@@ -7,7 +8,7 @@ async function handleVimeoDownload(req, res) {
   }
 
   try {
-    const data = await getVimeoVideo(url);
+    const data = await cobaltOrFallback(url, {}, () => getVimeoVideo(url));
     res.json({
       success: true,
       creator: "DavidXTech",

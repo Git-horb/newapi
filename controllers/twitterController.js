@@ -1,4 +1,5 @@
 const { twitterDownloader } = require("../services/twitterService");
+const { cobaltOrFallback } = require("../services/cobaltService");
 
 async function handleTwitterDownload(req, res) {
   const { url } = req.query;
@@ -10,7 +11,7 @@ async function handleTwitterDownload(req, res) {
   }
 
   try {
-    const data = await twitterDownloader(url);
+    const data = await cobaltOrFallback(url, {}, () => twitterDownloader(url));
     res.json({ success: true, creator: "DavidXTech", data });
   } catch (error) {
     res.status(500).json({ creator: "DavidXTech", success: false, error: error.message });

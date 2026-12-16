@@ -1,4 +1,5 @@
 const { fetchSoundcloudData } = require("../services/soundcloudService");
+const { cobaltOrFallback } = require("../services/cobaltService");
 
 async function handleSoundcloudDownload(req, res) {
   const { url } = req.query;
@@ -8,7 +9,7 @@ async function handleSoundcloudDownload(req, res) {
   }
 
   try {
-    const result = await fetchSoundcloudData(url);
+    const result = await cobaltOrFallback(url, { downloadMode: "audio" }, () => fetchSoundcloudData(url));
     res.json({ success: true, creator: "DavidXTech", data: result });
   } catch (err) {
     res.status(500).json({ creator: "DavidXTech", success: false, error: err.message });

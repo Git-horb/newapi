@@ -1,4 +1,5 @@
 const { fetchTumblrData } = require("../services/tumblrService");
+const { cobaltOrFallback } = require("../services/cobaltService");
 
 async function handleTumblrDownload(req, res) {
   try {
@@ -9,7 +10,7 @@ async function handleTumblrDownload(req, res) {
         .json({ success: false, error: "Missing 'url' query parameter." });
     }
 
-    const data = await fetchTumblrData(url);
+    const data = await cobaltOrFallback(url, {}, () => fetchTumblrData(url));
 
     res.json({ success: true, creator: "DavidXTech", data });
   } catch (error) {
